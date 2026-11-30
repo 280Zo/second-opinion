@@ -1,8 +1,8 @@
 # second-opinion
 
-Three agents that check an AI coding assistant's work.
+Three agents and a rule that act as a circuit breaker for an AI coding assistant.
 
-- **`second-opinion`**: a primary agent for stalled or off-track sessions, high-stakes strategy reviews and critical deliverable checks. It reviews the conversation and files, verifies external claims against current primary sources, and reports findings with evidence. It asks before edits or shell commands; then you switch back.
+- **`second-opinion`**: an outside reviewer for stalled, looping or off-track sessions and for frustration or scope drift. It diagnoses what went wrong from your verbatim messages, the evidence and the files, and prescribes the next step. Your working agent calls it and applies the fix; you can also select it yourself. It never edits anything.
 - **`evaluator`**: a subagent that checks an answer for correctness, evidence, completeness and concision before it's delivered.
 - **`metacognitive`**: a subagent that checks the reasoning stays on the question and doesn't go down rabbit holes.
 
@@ -20,12 +20,18 @@ Swap `--targets` for your tools. [`rulesync.jsonc`](rulesync.jsonc) limits the r
 
 If you've installed the `second-opinion` plugin from [Trail of Bits](https://github.com/trailofbits/skills) (a different tool that sends code to Codex or Gemini for review), leave that tool out of `--targets`. Two things with the same name confuse both you and the model.
 
+### Add the trigger rule
+
+The agents only fire on their own if your assistant is told when to call them. That's [`rules/second-opinion.md`](rules/second-opinion.md): paste everything below its frontmatter into your own instructions file (`~/.config/opencode/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` or your tool's equivalent). This repo's `rulesync.jsonc` deliberately generates only the agents, because rulesync replaces the whole rules file it writes.
+
+The rule tells the working agent to bring in `second-opinion` when the session stalls, loops or drifts or you show frustration, `metacognitive` before a high-stakes plan, and `evaluator` before delivering critical work. It announces each call first (say "skip" to decline), triggers at most once per stall, and hands the reviewer your messages verbatim with the real tool output, not its own summary. Where a tool can't start subagents, it runs the same review on itself and labels it a self-check.
+
 ## Use
 
-- In OpenCode, run `/agents`, pick `second-opinion`, ask "how is this session going?", then switch back to your working agent.
-- Ask for the others by name: "have the evaluator check this", "run the metacognitive check on this plan". `second-opinion` calls both itself.
+- Let the rule trigger it, or ask: "get a second opinion on this", "have the evaluator check this", "run the metacognitive check on this plan".
+- To start a review yourself in OpenCode, run `/agents`, pick `second-opinion`, ask "what's going wrong here?", then switch back to your working agent to apply the fix.
 
-`second-opinion` runs a metacognitive check and requires an explicit evaluator PASS before delivering its report. Missing or denied delegation produces a blocker notice, not a report falsely labeled validated. Both reviews are read-only. Some harnesses can't delegate from custom agents, so the strict review needs a compatible harness and all three agents installed.
+When it can, `second-opinion` runs a metacognitive check and requires an evaluator PASS before reporting. If it can't start them (some tools don't let a subagent start another), it marks its report **ungated** and names the gates the working agent should run. All three reviewers are read-only.
 
 Official docs, specifications and project repositories come before forums or posts. Secondary evidence is labeled; model memory alone can't verify an external factual claim.
 
@@ -43,7 +49,8 @@ Tool-only settings stay under `opencode:` and `claudecode:` sections, so each to
      XDG_STATE_HOME="$preview/.local/state" XDG_CACHE_HOME="$preview/.cache" \
      npx rulesync@43.12.0 generate --global --targets <targets>
    ```
-4. Ask the user to open a new session and check that `second-opinion` is selectable as a primary agent (`/agents` in OpenCode) and that `evaluator` and `metacognitive` are available as subagents.
+4. Offer to add the trigger rule: show the user the body of `rules/second-opinion.md` and, with their approval, append it to their tool's instructions file without changing anything else in it. Never run rulesync with the `rules` feature from this repo.
+5. Ask the user to open a new session and check that `second-opinion`, `evaluator` and `metacognitive` are available as subagents (in OpenCode, `second-opinion` is also selectable with `/agents`).
 
 Remove by deleting the three agent files from each tool's agents folder, with the user's approval.
 
