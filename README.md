@@ -24,7 +24,7 @@ If you've installed the `second-opinion` plugin from [Trail of Bits](https://git
 
 The agents only fire on their own if your assistant is told when to call them. That's [`rules/second-opinion.md`](rules/second-opinion.md): paste everything below its frontmatter into your own instructions file (`~/.config/opencode/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` or your tool's equivalent). This repo's `rulesync.jsonc` deliberately generates only the agents, because rulesync replaces the whole rules file it writes.
 
-The rule tells the working agent to bring in `second-opinion` when the session stalls, loops or drifts or you show frustration, `metacognitive` before a high-stakes plan, and `evaluator` before delivering critical work. It announces each call first (say "skip" to decline), triggers at most once per stall, and hands the reviewer your messages verbatim with the real tool output, not its own summary. Where a tool can't start subagents, it runs the same review on itself and labels it a self-check.
+The rule tells the working agent to bring in `second-opinion` when the session stalls, loops or drifts or you show frustration with its work, `metacognitive` before an irreversible or approval-gated plan, and `evaluator` before delivering work that ships, merges or deploys. It names each call as it makes it (say "skip" and it stops calling reviewers for the rest of the session), triggers at most once per stall, stops after two evaluator FAILs and reports what's still open, and hands the reviewer your messages verbatim with the real tool output, not its own summary. Where a tool can't start subagents, it runs the same review on itself and labels it a self-check.
 
 ## Use
 
@@ -52,7 +52,7 @@ Tool-only settings stay under `opencode:` and `claudecode:` sections, so each to
 4. Offer to add the trigger rule: show the user the body of `rules/second-opinion.md` and, with their approval, append it to their tool's instructions file without changing anything else in it. Never run rulesync with the `rules` feature from this repo.
 5. Ask the user to open a new session and check that `second-opinion`, `evaluator` and `metacognitive` are available as subagents (in OpenCode, `second-opinion` is also selectable with `/agents`).
 
-Remove by deleting the three agent files from each tool's agents folder, with the user's approval.
+Remove by deleting the three agent files from each tool's agents folder, with the user's approval, and remove the pasted rule from their instructions file; left behind, it keeps calling agents that are gone.
 
 ## Origin
 
