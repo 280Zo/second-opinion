@@ -13,10 +13,10 @@ The files are [rulesync](https://github.com/dyoshikawa/rulesync) sources, so one
 You need Node.js 22.22 or newer. Clone this repo, then from its root:
 
 ```bash
-npx rulesync@43.12.0 generate --global --targets opencode,claudecode --features subagents --input-roots .
+npx rulesync@43.12.0 generate --global --targets opencode,claudecode
 ```
 
-Swap `--targets` for your tools. This adds three agent files to your home folder and changes nothing else: no rules, skills or MCP servers.
+Swap `--targets` for your tools. [`rulesync.jsonc`](rulesync.jsonc) limits the run to these agents and sets `"delete": false`, so it adds three agent files to your home folder and changes nothing else: no rules, skills or MCP servers. Always pass `--global`; without it rulesync writes into this repo.
 
 If you've installed the `second-opinion` plugin from [Trail of Bits](https://github.com/trailofbits/skills) (a different tool that sends code to Codex or Gemini for review), leave that tool out of `--targets`. Two things with the same name confuse both you and the model.
 
@@ -35,7 +35,14 @@ Tool-only settings stay under `opencode:` and `claudecode:` sections, so each to
 
 1. Ask the user which assistants they use and turn the answer into rulesync `--targets` names.
 2. If the targets include `claudecode`, run `claude plugin list`; if they include `codexcli`, run `codex plugin list`. If either lists `second-opinion@trailofbits`, drop that target and tell the user why.
-3. Generate into a throwaway home first (`HOME=$(mktemp -d) npx rulesync@43.12.0 generate --global ...`), show the user the three files it writes, and ask before the live run.
+3. Generate into a throwaway home first, overriding every config path so nothing reaches the user's live settings, then show the user the files it writes and ask before the live run:
+
+   ```bash
+   preview=$(mktemp -d)
+   env HOME="$preview" XDG_CONFIG_HOME="$preview/.config" XDG_DATA_HOME="$preview/.local/share" \
+     XDG_STATE_HOME="$preview/.local/state" XDG_CACHE_HOME="$preview/.cache" \
+     npx rulesync@43.12.0 generate --global --targets <targets>
+   ```
 4. Ask the user to open a new session and check that `second-opinion` is selectable as a primary agent (`/agents` in OpenCode) and that `evaluator` and `metacognitive` are available as subagents.
 
 Remove by deleting the three agent files from each tool's agents folder, with the user's approval.

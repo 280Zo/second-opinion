@@ -1,0 +1,9 @@
+{
+  "$schema": "https://github.com/dyoshikawa/rulesync/releases/latest/download/config-schema.json",
+  // These agents are user-level configuration: always generate with --global.
+  "targets": ["opencode"],
+  "features": ["subagents"],
+  // Never delete files rulesync did not create.
+  "delete": false,
+  "inputRoots": ["."]
+}
